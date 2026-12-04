@@ -3,7 +3,17 @@
 纯前端网页游戏：复刻《吸血鬼幸存者》的核心玩法（自动攻击、割草、升级三选一、武器进化），暗黑哥特像素风。
 零依赖、零安装、不需要联网，电脑和手机浏览器都能玩。
 
+## 在线游玩
+
+**https://parzivai004.github.io/blood-moon-survivors/**
+
+电脑和手机浏览器直接打开即可，不需要安装任何东西。推荐把页面「添加到主屏幕」，以后一点就开。
+
+源码仓库：https://github.com/ParZivaI004/blood-moon-survivors
+
 ## 怎么玩
+
+（下面的方式用于离线游玩，或把游戏放到自己的空间。）
 
 ### 电脑
 
@@ -21,10 +31,11 @@
 
 手机横屏视野更宽、更接近电脑版，推荐横屏玩；竖屏也可以正常游玩，界面会自动适配。
 
-### 任何地点都能玩（推荐，只需部署一次）
+### 部署到其他地方
 
 把整个文件夹上传到任意静态托管，手机和电脑用同一个网址访问。
 可用 GitHub Pages、Cloudflare Pages、Netlify Drop（把文件夹拖进去即可）、itch.io 等。
+本项目自己的线上版托管在 GitHub Pages 上；推送新提交后约 1 到 2 分钟自动生效。
 
 ## 操作
 
@@ -46,6 +57,7 @@
 
 ## 手机打不开时
 
+- 在线地址打不开或很慢：GitHub Pages 在部分网络下不稳定，稍后重试，或换一个网络（例如 Wi-Fi 换成手机流量）。
 - 确认手机和电脑连的是同一个 Wi-Fi，并且服务器窗口还开着。
 - 公司、学校或访客网络通常禁止设备互访，这种情况请改用静态托管。
 - 防火墙没有允许时，重新运行 `start-lan.bat` 并按 `Y`。
@@ -54,7 +66,8 @@
 
 - `index.html` 入口，`css/`、`js/` 源码，`icon.svg` 图标，`manifest.webmanifest` 添加到主屏幕用的清单。
 - `tools/serve.ps1` 本机服务器，`tools/serve-lan.ps1` 局域网服务器，`tools/lan-firewall.ps1` 防火墙规则。
-- 三个 `.ps1` 脚本必须保持纯 ASCII，否则部分中文 Windows 上无法解析。
+- `tools/publish.ps1` 发布更新：提交所有改动并推送到 GitHub。用法：`powershell -ExecutionPolicy Bypass -File tools\publish.ps1 -Message "What changed"`。
+- 所有 `.ps1` 脚本必须保持纯 ASCII，否则部分中文 Windows 上无法解析。
 
 ## 调试参数（加在网址后面）
 
