@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>血月幸存者 · Blood Moon Survivors</title>
+  <meta name="theme-color" content="#0b0712">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="血月幸存者">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="ui">
+    <!-- HUD -->
+    <div id="hud">
+      <div id="xpbar"><div id="xpfill"></div></div>
+      <div id="lvl">Lv 1</div>
+      <div id="timer">0:00</div>
+      <div id="stats"><span>击杀 <b id="kills">0</b></span><span>金币 <b id="coins">0</b></span></div>
+      <div id="slots"><div id="wslots"></div><div id="pslots"></div></div>
+      <div id="bossbar"><div id="bossname"></div><div id="bosstrack"><div id="bossfill"></div></div></div>
+      <div id="banner"></div>
+      <div id="hint">WASD / 方向键 移动 · 武器自动攻击 · Esc 暂停 · M 静音</div>
+      <div id="hbtns"><button class="btn small" id="btn-mute">音效 开</button><button class="btn small" id="btn-pause">暂停</button></div>
+    </div>
+    <div id="joy"><div id="joy-knob"></div></div>
+    <div id="toast"></div>
+
+    <!-- 标题 -->
+    <section id="scr-title" class="screen menu">
+      <div class="title-wrap">
+        <div class="subtitle">Blood Moon Survivors</div>
+        <h1 class="title">血月幸存者</h1>
+        <p class="tagline">黑夜无边 · 唯以杀戮求生</p>
+        <nav class="menu-btns">
+          <button class="btn primary" id="btn-start">开始狩猎</button>
+          <button class="btn" id="btn-power">永久强化</button>
+          <button class="btn" id="btn-help">玩法说明</button>
+        </nav>
+        <div class="title-foot">
+          <span id="title-gold">金币 0</span>
+          <span id="title-best"></span>
+          <span class="ver">v1.0 · 纯前端 · 无需安装</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 选角 -->
+    <section id="scr-select" class="screen menu">
+      <h2 class="h2">选择猎人</h2>
+      <div id="char-list" class="char-list"></div>
+      <div id="char-detail" class="ornate"></div>
+      <div class="mode-row" id="mode-row">
+        <button class="mode-chip" data-mode="standard">标准 · 活过 30 分钟</button>
+        <button class="mode-chip" data-mode="fast">急速 · 10 分钟生存战</button>
+      </div>
+      <div class="gold-tag" id="select-gold"></div>
+      <div class="row"><button class="btn" id="btn-select-back">返回</button><button class="btn primary" id="btn-select-go">进入黑夜</button></div>
+    </section>
+
+    <!-- 永久强化 -->
+    <section id="scr-power" class="screen menu">
+      <h2 class="h2">永久强化</h2>
+      <div class="gold-tag top" id="pw-gold"></div>
+      <div id="pw-list" class="pw-grid"></div>
+      <div class="row"><button class="btn small" id="btn-power-reset">重置存档</button><button class="btn" id="btn-power-back">返回</button></div>
+    </section>
+
+    <!-- 说明 -->
+    <section id="scr-help" class="screen menu">
+      <div class="help-panel ornate">
+        <h2 class="h2" style="text-align:center">玩法说明</h2>
+        <div class="help-body">
+        <h3>操作</h3>
+        <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键移动（触屏：按住拖动虚拟摇杆）。武器全自动攻击，你只需要走位。 <kbd>Esc</kbd> 暂停 · <kbd>M</kbd> 静音 · 升级时按 <kbd>1</kbd>–<kbd>4</kbd> 快速选择。</p>
+        <h3>目标</h3>
+        <p>标准模式：活过 30 分钟，死神降临后讨伐它即告通关；急速模式：同样的成长与难度曲线压缩进 10 分钟。精英定期降临，击杀后掉落宝箱。</p>
+        <h3>成长</h3>
+        <ul>
+          <li>击杀敌人掉落经验宝石，升级时三选一（幸运高时有第四个选项）。</li>
+          <li>最多携带 6 件武器与 6 件被动遗物；武器满级（8 级）后，若持有对应遗物，开启宝箱即可<b style="color:var(--blood-light)">进化</b>。</li>
+          <li>场景中的烛台可被武器击碎，掉落金币、经验或补给。金币用于购买永久强化与解锁角色。</li>
+        </ul>
+        <h3>进化表</h3>
+        <div id="evo-table"></div>
+        </div>
+        <div class="row"><button class="btn" id="btn-help-back">返回</button></div>
+      </div>
+    </section>
+
+    <!-- 升级 -->
+    <section id="scr-levelup" class="screen overlay">
+      <div class="lu-wrap">
+        <div class="lu-head"><div class="lu-eyebrow">Level Up</div><h2>等级提升</h2><p>选择一件遗物</p></div>
+        <div id="lu-cards" class="cards"></div>
+        <div class="lu-foot">
+          <button class="btn small" id="btn-reroll">重投 <b>0</b></button>
+          <button class="btn small" id="btn-banish">放逐 <b>0</b></button>
+          <button class="btn small" id="btn-skip">跳过</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 宝箱 -->
+    <section id="scr-chest" class="screen overlay">
+      <div class="chest-wrap">
+        <img class="chest-art" id="chest-art" alt="">
+        <h2>宝箱</h2>
+        <div id="chest-roulette"></div>
+        <ul id="chest-rewards"></ul>
+        <button class="btn primary" id="btn-chest-ok">收下</button>
+      </div>
+    </section>
+
+    <!-- 暂停 -->
+    <section id="scr-pause" class="screen overlay">
+      <div class="pause-panel ornate">
+        <h2>暂停</h2>
+        <div class="pause-body">
+        <div class="pause-grid">
+          <div><h3>武器</h3><div id="pause-weapons"></div></div>
+          <div><h3>被动遗物</h3><div id="pause-passives"></div></div>
+        </div>
+        <div id="pause-stats" class="stat-grid"></div>
+        </div>
+        <div class="row"><button class="btn" id="btn-abandon">放弃本局</button><button class="btn primary" id="btn-resume">继续</button></div>
+      </div>
+    </section>
+
+    <!-- 结算 -->
+    <section id="scr-over" class="screen overlay">
+      <div class="over-wrap">
+        <h2 id="over-title" class="over-title lose">你已陨落</h2>
+        <p id="over-sub"></p>
+        <div id="over-stats" class="over-stats"></div>
+        <div id="over-gold" class="over-gold"></div>
+        <div class="row"><button class="btn" id="btn-over-menu">返回主菜单</button><button class="btn primary" id="btn-over-again">再来一次</button></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/util.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/weapons.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# 分发包不进仓库：网页和仓库里都直接使用源文件
+*.zip
+
+# 系统与编辑器产生的文件
+Thumbs.db
+desktop.ini
+.DS_Store
